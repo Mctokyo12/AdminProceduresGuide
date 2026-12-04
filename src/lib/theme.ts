@@ -2,7 +2,7 @@ import {
   DarkTheme,
   DefaultTheme,
   type Theme,
-} from "expo-router/build/react-navigation";
+} from "expo-router";
 
 // Doit rester synchronisé avec global.css (utile pour les props JS : icônes, ActivityIndicator, etc.)
 export const THEME = {

@@ -2,9 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 /* Format des valeurs : "H S% L%" (sans hsl()), exigé par Reusables.
    Le code hexadécimal d'origine est rappelé dans chaque commentaire. */

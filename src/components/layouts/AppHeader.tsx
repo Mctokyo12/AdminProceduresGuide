@@ -1,7 +1,6 @@
 import { Image, Pressable, Text, View } from 'react-native';
 import { 
   PermIdentity,
-  Verified
 } from 'google-material-icons/outlined';
 type Props = {
   onProfilePress: () => void;

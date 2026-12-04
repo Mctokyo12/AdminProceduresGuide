@@ -1,18 +1,75 @@
-import { JSX } from "react/jsx-runtime";
-import type { ComponentType } from "react";
-import type { LucideIcon } from "lucide-react-native"
+export type Locale = 'fr' | 'en';
 
-export type Procedure = {
+export type ThemeMode = 'light' | 'dark';
+
+export type TabId = 'accueil' | 'mes-fiches' | 'assistant' | 'parametres';
+
+export type ProcedureCategory =
+  | 'all'
+  | 'identite'
+  | 'etat-civil'
+  | 'justice'
+  | 'transport'
+  | 'entreprise';
+
+export interface BilingualText {
+  fr: string;
+  en: string;
+}
+
+export interface ProcedureDocument {
   id: string;
-  title: string;
-  icon: ComponentType|LucideIcon;
-  category: string;
-  cost: string;
-  duration: string;
-  location: string;
-  requirements: string[];
-  steps: string[];
-  sources: string[];
-  verifiedAt: string;
-  version: string;
-};
+  label: BilingualText;
+  required: boolean;
+}
+
+export interface ProcedureStep {
+  order: number;
+  title: BilingualText;
+  detail: BilingualText;
+}
+
+export interface Procedure {
+  id: string;
+  code: string;
+  category: Exclude<ProcedureCategory, 'all'>;
+  agency: string;
+  title: BilingualText;
+  summary: BilingualText;
+  officialFeeFcfa: number;
+  stampFeeFcfa?: number;
+  feeNote: BilingualText;
+  delay: BilingualText;
+  legalBasis: string;
+  whereToApply: BilingualText;
+  documents: ProcedureDocument[];
+  steps: ProcedureStep[];
+  vigilanceNote?: BilingualText;
+}
+
+export interface SavedChecklistMap {
+  [procedureId: string]: {
+    savedAt: string;
+    checkedDocIds: string[];
+  };
+}
+
+export interface AnomalyReport {
+  id: string;
+  procedureId: string;
+  city: string;
+  guichet: string;
+  issueType: 'fee' | 'delay' | 'refusal' | 'info';
+  description: string;
+  createdAt: string;
+}
+
+export interface AppSettings {
+  language: Locale;
+  theme: ThemeMode;
+  notificationsEnabled: boolean;
+  wifiOnlyEnabled: boolean;
+  packSynced: boolean;
+  lastCheckedLabel: string;
+  syncedCount: number;
+}

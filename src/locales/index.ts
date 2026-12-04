@@ -1,7 +1,7 @@
 import fr from './fr.json';
 import en from './en.json';
 
-type Locale = 'fr' | 'en';
+export type Locale = 'fr' | 'en';
 
 const locales = { fr, en };
 

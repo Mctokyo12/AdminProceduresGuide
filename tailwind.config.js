@@ -49,7 +49,16 @@ module.exports = {
 
         // --- Tokens propres à DémarchesCM ---
         elevated: 'hsl(var(--elevated))',
+        surface: 'hsl(var(--card))',
         'surface-muted': 'hsl(var(--surface-muted))',
+        tile: 'hsl(var(--border))',
+        line: 'hsl(var(--border))',
+        ink: 'hsl(var(--foreground))',
+        'ink-muted': 'hsl(var(--muted-foreground))',
+        'ink-subtle': 'hsl(var(--muted-foreground))',
+        brand: 'hsl(var(--primary-container))',
+        mint: 'hsl(var(--header-muted))',
+        'mint-on-dark': 'hsl(var(--header-muted))',
         track: 'hsl(var(--track))',
         subtle: 'hsl(var(--subtle))',
         header: {
@@ -62,14 +71,21 @@ module.exports = {
           surface: 'hsl(var(--warning-surface))',
           border: 'hsl(var(--warning-border))',
         },
-        amber: 'hsl(var(--amber))',
+        amber: 'hsl(var(--warning-border))',
+        'amber-ink': 'hsl(var(--warning))',
+        'amber-surface': 'hsl(var(--warning-surface))',
         tertiary: 'hsl(var(--tertiary))',
         success: 'hsl(var(--success))',
         error: 'hsl(var(--error))',
+        danger: 'hsl(var(--error))',
+        scrim: 'hsl(var(--foreground) / 0.35)',
         offline: {
           DEFAULT: 'hsl(var(--offline))',
           foreground: 'hsl(var(--offline-foreground))',
         },
+      },
+      fontFamily: {
+        public: ['PublicSans'],
       },
       borderRadius: {
         sm: 'calc(var(--radius) - 4px)',
@@ -79,6 +95,9 @@ module.exports = {
       },
       borderWidth: {
         hairline: hairlineWidth(),
+      },
+      boxShadow: {
+        card: '0px 1px 2px rgba(0, 0, 0, 0.05)',
       },
       keyframes: {
         'accordion-down': {
