@@ -13,6 +13,7 @@ import {
 // Si vous utilisez Expo, remplacez par :
 import { MaterialIcons } from '@expo/vector-icons';
 import { getTranslations , Locale } from '@/locales';
+import AppHeader from '@/components/layouts/AppHeader';
 
 type FicheFilter = 'all' | 'updates' | 'uptodate';
 
@@ -170,15 +171,11 @@ const INITIAL_FICHES: SavedFicheItem[] = [
 interface MesFichesScreenProps {
   language?: Locale;
   isDark?: boolean;
-  onChangeLanguage?: (lang: Locale) => void;
-  onNavigateTab?: (tab: 'accueil' | 'mes-fiches' | 'assistant' | 'parametres') => void;
 }
 
 export default function MesFichesScreen({
   language: propLanguage,
   isDark = false,
-  onChangeLanguage,
-  onNavigateTab,
 }: MesFichesScreenProps) {
   const [localLang, setLocalLang] = useState<Locale>(propLanguage ?? 'fr');
   const language = propLanguage ?? localLang;
@@ -207,11 +204,7 @@ export default function MesFichesScreen({
     return fiches;
   }, [fiches, filter]);
 
-  const toggleLanguageQuick = () => {
-    const next: Locale = language === 'fr' ? 'en' : 'fr';
-    setLocalLang(next);
-    onChangeLanguage?.(next);
-  };
+
 
   const handleSyncAll = () => {
     if (syncing) return;
@@ -250,37 +243,7 @@ export default function MesFichesScreen({
   return (
     <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
-      <View className="bg-header px-4 py-3 flex-row items-center justify-between shadow-sm">
-        <View className="flex-row items-center gap-3">
-          <View className="w-9 h-9 rounded-full bg-primary items-center justify-center">
-            <MaterialIcons name="verified-user" size={20} color="#FFFFFF" />
-          </View>
-          <View>
-            <View className="flex-row items-center gap-1.5">
-              <Text className="text-lg font-bold text-header-foreground">
-                {t.appName}
-              </Text>
-              <View className="bg-primary px-1.5 py-0.5 rounded-full">
-                <Text className="text-[10px] font-semibold text-header-muted uppercase">
-                  {t.officialBadge}
-                </Text>
-              </View>
-            </View>
-            <Text className="text-xs text-header-muted">{t.appSubtitle}</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={toggleLanguageQuick}
-          className="px-2.5 h-9 rounded-full bg-primary flex-row items-center gap-1"
-        >
-          <MaterialIcons name="translate" size={16} color="#FFFFFF" />
-          <Text className="text-xs font-bold text-header-foreground uppercase">
-            {language}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <AppHeader/>
 
       <ScrollView
         className="flex-1 bg-background px-4"
@@ -477,6 +440,7 @@ export default function MesFichesScreen({
               {f.filterUpToDate}
             </Text>
           </TouchableOpacity>
+
         </ScrollView>
 
         {/* Liste des fiches enregistrées */}
@@ -642,45 +606,6 @@ export default function MesFichesScreen({
         </View>
       </ScrollView>
 
-      {/* Barre de navigation inférieure */}
-      <View className="bg-elevated border-t border-border flex-row items-center h-16 px-1">
-        {(
-          [
-            { id: 'accueil', icon: 'home', label: t.nav.home },
-            { id: 'mes-fiches', icon: 'folder-special', label: t.nav.saved, dot: fiches.length > 0 },
-            { id: 'assistant', icon: 'support-agent', label: t.nav.assistant },
-            { id: 'parametres', icon: 'settings', label: t.nav.settings },
-          ] as const
-        ).map((tab) => {
-          const active = tab.id === 'mes-fiches';
-          return (
-            <TouchableOpacity
-              key={tab.id}
-              activeOpacity={0.7}
-              onPress={() => onNavigateTab?.(tab.id)}
-              className="flex-1 items-center justify-center py-1"
-            >
-              <View className="relative">
-                <MaterialIcons
-                  name={tab.icon}
-                  size={24}
-                  color={active ? primaryColor : mutedColor}
-                />
-                {'dot' in tab && tab.dot && (
-                  <View className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-warning-border" />
-                )}
-              </View>
-              <Text
-                className={`text-xs mt-0.5 ${
-                  active ? 'text-primary font-semibold' : 'text-muted-foreground'
-                }`}
-              >
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
 
       {/* Modale détail de la fiche */}
       <Modal
@@ -740,6 +665,7 @@ export default function MesFichesScreen({
           </View>
         </View>
       </Modal>
+      
     </SafeAreaView>
   );
 }

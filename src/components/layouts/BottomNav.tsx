@@ -9,6 +9,8 @@ const tabs = [
   { name: 'setting', label: 'settings', icon: <Settings /> },
 ] as const;
 
+
+
 type BottomNavProps = {
   state: { index: number; routes?: { key: string; name: string }[] };
   navigation?: { navigate: (name: string) => void };
