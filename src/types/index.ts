@@ -67,9 +67,15 @@ export interface AnomalyReport {
 export interface AppSettings {
   language: Locale;
   theme: ThemeMode;
-  notificationsEnabled: boolean;
-  wifiOnlyEnabled: boolean;
-  packSynced: boolean;
-  lastCheckedLabel: string;
-  syncedCount: number;
+  pays: string|null
+  onboardingDone: boolean;
+  hasHydrated: boolean;
+  changeLangue: (language: Locale) => void;
+  completeOnboarding: (language: Locale, pays: string) => void;
+  setHasHydrated: (v: boolean) => void;
+  // notificationsEnabled: boolean;
+  // wifiOnlyEnabled: boolean;
+  // packSynced: boolean;
+  // lastCheckedLabel: string;
+  // syncedCount: number;
 }

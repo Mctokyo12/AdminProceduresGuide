@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
+
 import {
-  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
@@ -10,9 +10,10 @@ import {
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // Si vous utilisez Expo, remplacez par :
 // import { MaterialIcons } from '@expo/vector-icons';
-
+import { SafeAreaView } from "react-native-safe-area-context"
 import { getTranslations , Locale } from '@/locales';
 import AppHeader from '@/components/layouts/AppHeader';
+import { router, useRouter } from 'expo-router';
 
 type SearchCategory = 'all' | 'identite' | 'etat-civil' | 'justice';
 
@@ -143,7 +144,7 @@ export default function RechercheScreen({
   const primaryColor = isDark ? '#3FB68B' : '#00543B';
   const mutedColor = isDark ? '#A6B3AC' : '#6F7A73';
   const warningColor = isDark ? '#F5B83D' : '#7F5700';
-
+  const router =  useRouter() 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     return SEARCH_ITEMS.filter((item) => {
@@ -161,7 +162,7 @@ export default function RechercheScreen({
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+    <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
       <AppHeader/>
 
@@ -173,10 +174,10 @@ export default function RechercheScreen({
         {/* Champ de recherche */}
         <View className="bg-card rounded-full border border-border px-3 py-1.5 flex-row items-center gap-2">
           <TouchableOpacity
-            onPress={() => (onBack ? onBack() : onNavigateTab?.('accueil'))}
+            onPress={() => router.back() }
             className="p-1"
           >
-            <MaterialIcons name="arrow-back" size={20} color={primaryColor} />
+            <MaterialIcons name="arrow-back" size={24} color={primaryColor} />
           </TouchableOpacity>
 
           <TextInput
@@ -399,6 +400,6 @@ export default function RechercheScreen({
         </View>
       </ScrollView>
 
-    </SafeAreaView>
+    </View>
   );
 }

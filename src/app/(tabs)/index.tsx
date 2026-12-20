@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Linking,
-  SafeAreaView,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -10,48 +9,50 @@ import {
 
 // import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 // Si vous utilisez Expo, remplacez par :
+import { SafeAreaView } from "react-native-safe-area-context"
 import { MaterialIcons } from '@expo/vector-icons';
 import type { ComponentProps } from "react";
 import { getTranslations , Locale } from '@/locales';
 import AppHeader from '@/components/layouts/AppHeader';
+import { Link, router } from 'expo-router';
+import { useAppStore } from '@/store/useAppStore';
 
 interface AccueilScreenProps {
-  language?: Locale;
   isDark?: boolean;
-  onChangeLanguage?: (lang: Locale) => void;
   onOpenSearch?: (categoryId?: string) => void;
   onOpenProcedure?: (procedureId: string) => void;
 }
 
 export default function AccueilScreen({
-  language: propLanguage,
   isDark = false,
-  onChangeLanguage,
   onOpenSearch,
   onOpenProcedure,
 }: AccueilScreenProps) {
-  const [localLang, setLocalLang] = useState<Locale>(propLanguage ?? 'fr');
-  const language = propLanguage ?? localLang;
-
-  const t = getTranslations();
+  
+  const {language} = useAppStore()
+  const [localLang, setLocalLang] = useState<Locale>(language ?? 'fr');
+  
+  const t = getTranslations(localLang);
   const a = t.accueil;
   const primaryColor = isDark ? '#3FB68B' : '#00543B';
   const mutedColor = isDark ? '#A6B3AC' : '#6F7A73';
   const warningColor = isDark ? '#F5B83D' : '#6A4800';
-
+  
   type IconName = ComponentProps<typeof MaterialIcons>["name"];
 
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+    <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
       <AppHeader/>
-
+    
       <ScrollView
         className="flex-1 bg-background px-4"
         contentContainerClassName="pt-4 pb-24 gap-4"
         showsVerticalScrollIndicator={false}
       >
+        {/* <Link href='/index'>onboarding</Link> */}
+        
         {/* Statut hors-ligne */}
         <View className="bg-surface-muted rounded-xl px-3.5 py-2.5 flex-row items-center justify-between">
           <View className="flex-row items-center gap-2.5 flex-1">
@@ -76,7 +77,7 @@ export default function AccueilScreen({
         {/* Barre de recherche */}
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={() => onOpenSearch?.()}
+          onPress={() => router.push("/search")}
           className="bg-card rounded-full border border-border px-4 py-3 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2.5 flex-1">
@@ -466,7 +467,7 @@ export default function AccueilScreen({
 
       </ScrollView>
 
-    </SafeAreaView>
+    </View>
   );
 
 }

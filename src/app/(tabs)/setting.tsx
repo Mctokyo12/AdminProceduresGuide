@@ -1,21 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   Modal,
-  SafeAreaView,
   ScrollView,
   Switch,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from "react-native-safe-area-context"
 // import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // Si vous utilisez Expo, remplacez par :
 import { MaterialIcons } from '@expo/vector-icons';
 import { getTranslations , Locale } from '@/locales';
 import AppHeader from '@/components/layouts/AppHeader';
+import { useAppStore } from '@/store/useAppStore';
+import { router } from 'expo-router';
 
 const EMBLEM_URI =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuDRQqtm2StbtyF03chYBXastyODCoq6niUfRN2M-Hn3JFEYI0yvzzfxhJf0Vw4bDdahw1bwNBC58W1jh02NXTgG5Qwyvp3NSOt8XE7ZTTCSQK8QcKHVmAVaW_TpG-9DoLtB7Nj9nLh57KRP9eZ5qQXBc59LU1mMLqJbGBcHjl_6LnUmvjAaAro2Am4BUIBPW9hproFErh64dUl3ZPyTRwst_CoWSti-tWOMNfbIMcgYcnamFroDlFf8fg';
@@ -32,14 +34,18 @@ interface ParametresScreenProps {
 }
 
 export default function ParametresScreen({
-  initialLanguage = 'fr',
   isDark = false,
   onToggleTheme,
   onOpenAbout,
   onOpenPrivacy,
   onOpenReport,
 }: ParametresScreenProps) {
+
+  const initialLanguage = useAppStore((S)=>S.language)
+  const changeLangue = useAppStore((S)=>S.changeLangue)
+
   const [language, setLanguage] = useState<Locale>(initialLanguage);
+
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [wifiOnlyEnabled, setWifiOnlyEnabled] = useState(true);
   const [packSynced, setPackSynced] = useState(true);
@@ -48,13 +54,17 @@ export default function ParametresScreen({
   const [lastCheckTime, setLastCheckTime] = useState('06:45');
   const [langModalVisible, setLangModalVisible] = useState(false);
 
-  const s = getTranslations()
+  const s = getTranslations(language)
   const t = s.parametre;
 
 
   const iconColor = isDark ? '#3FB68B' : '#00543B';
   const mutedIconColor = isDark ? '#A6B3AC' : '#6F7A73';
   const warningColor = isDark ? '#F5B83D' : '#7F5700';
+
+  useEffect(()=>{
+    changeLangue(language)
+  },[language])
 
   const handleSyncPack = () => {
     if (syncPhase !== 'idle') return;
@@ -107,7 +117,7 @@ export default function ParametresScreen({
             : t.syncButtonDownload;
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+    <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
       
       <AppHeader/>
@@ -459,7 +469,7 @@ export default function ParametresScreen({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={onOpenReport}
+              onPress={()=>router.push('/report-issue')}
               className="flex-row items-center justify-between px-4 py-3"
             >
               <View className="flex-row items-center gap-3 flex-1 pr-2">
@@ -576,6 +586,6 @@ export default function ParametresScreen({
         </View>
       </Modal>
       
-    </SafeAreaView>
+    </View>
   );
 }

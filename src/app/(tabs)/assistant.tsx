@@ -2,20 +2,22 @@ import React, { useState } from 'react';
 import {
   Linking,
   Modal,
-  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView
 } from 'react-native';
 // import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // Si vous utilisez Expo, remplacez par :
-
+import { SafeAreaView } from "react-native-safe-area-context"
 import { MaterialIcons } from '@expo/vector-icons';
-import { getTranslations , Locale } from '@/locales';
+import {getTranslations}  from '@/locales';
 import AppHeader from '@/components/layouts/AppHeader';
-
+import { Platform } from 'expo';
+import { useAppStore } from '@/store/useAppStore';
+import { Locale } from '@/locales';
 interface ChatMessage {
   id: string;
   role: 'user' | 'civic' | 'privacy';
@@ -205,14 +207,16 @@ export default function AssistantScreen({
   isDark = false,
   onOpenFiche,
 }: AssistantScreenProps) {
-  const [localLang, setLocalLang] = useState<Locale>(propLanguage ?? 'fr');
-  const language = propLanguage ?? localLang;
+
+  const {language} = useAppStore()
+  const [localLang, setLocalLang] = useState<Locale>(language  ?? 'fr');
+
 
   const [messagesByLang, setMessagesByLang] = useState(INITIAL_MESSAGES);
   const [draft, setDraft] = useState('');
   const [directoryVisible, setDirectoryVisible] = useState(false);
 
-  const t = getTranslations();
+  const t = getTranslations(localLang);
   const a = t.assistant;
   const messages = messagesByLang[language];
 
@@ -253,217 +257,127 @@ export default function AssistantScreen({
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
-      
-      {/* En-tête fixe */}
-      <AppHeader />
+    <KeyboardAvoidingView 
+      style={{flex: 1}}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+        
+        {/* En-tête fixe */}
+        <AppHeader />
 
-      {/* Fil de discussion */}
-      <ScrollView
-        className="flex-1 bg-background px-4"
-        contentContainerClassName="pt-4 pb-6 gap-4"
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Bannière d'avertissement légal */}
-        <View className="bg-card rounded-2xl border border-border p-3.5 flex-row items-start gap-2.5">
-          <View className="w-7 h-7 rounded-full bg-primary-tint items-center justify-center mt-0.5">
-            <MaterialIcons name="verified-user" size={16} color={primaryColor} />
+        {/* Fil de discussion */}
+        <ScrollView
+          className="flex-1 bg-background px-4"
+          contentContainerClassName="pt-4 pb-6 gap-4"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Bannière d'avertissement légal */}
+          <View className="bg-card rounded-2xl border border-border p-3.5 flex-row items-start gap-2.5">
+            <View className="w-7 h-7 rounded-full bg-primary-tint items-center justify-center mt-0.5">
+              <MaterialIcons name="verified-user" size={16} color={primaryColor} />
+            </View>
+            <Text className="text-xs text-muted-foreground leading-4 flex-1">
+              {a.disclaimer}
+            </Text>
           </View>
-          <Text className="text-xs text-muted-foreground leading-4 flex-1">
-            {a.disclaimer}
-          </Text>
-        </View>
 
-        {messages.map((msg) => {
-          if (msg.role === 'user') {
-            return (
-              <View key={msg.id} className="items-end">
-                <View className="max-w-[82%] bg-primary rounded-2xl rounded-br-sm px-4 py-3">
-                  <Text className="text-sm font-medium text-primary-foreground leading-5">
-                    {msg.text}
-                  </Text>
+          {messages.map((msg) => {
+            if (msg.role === 'user') {
+              return (
+                <View key={msg.id} className="items-end">
+                  <View className="max-w-[82%] bg-primary rounded-2xl rounded-br-sm px-4 py-3">
+                    <Text className="text-sm font-medium text-primary-foreground leading-5">
+                      {msg.text}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center gap-1 mt-1 pr-1">
+                    <Text className="text-[11px] text-subtle">{msg.time}</Text>
+                    <MaterialIcons name="done-all" size={13} color={mutedColor} />
+                  </View>
                 </View>
-                <View className="flex-row items-center gap-1 mt-1 pr-1">
-                  <Text className="text-[11px] text-subtle">{msg.time}</Text>
-                  <MaterialIcons name="done-all" size={13} color={mutedColor} />
-                </View>
-              </View>
-            );
-          }
+              );
+            }
 
-          if (msg.role === 'privacy') {
-            return (
-              <View
-                key={msg.id}
-                className="bg-card rounded-2xl border border-border p-4 gap-3"
-              >
-                <View className="flex-row items-start justify-between gap-2">
-                  <View className="flex-row items-center gap-2.5 flex-1">
-                    <View className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center">
-                      <MaterialIcons name="shield" size={18} color={mutedColor} />
-                    </View>
-                    <View className="flex-1">
-                      <View className="flex-row items-center gap-1.5">
-                        <Text className="text-sm font-bold text-card-foreground">
-                          {a.privacyTitle}
-                        </Text>
-                        <View className="px-1.5 py-0.5 rounded bg-warning-surface">
-                          <Text className="text-[10px] font-bold text-warning">
-                            {a.privacyBadge}
-                          </Text>
-                        </View>
+            if (msg.role === 'privacy') {
+              return (
+                <View
+                  key={msg.id}
+                  className="bg-card rounded-2xl border border-border p-4 gap-3"
+                >
+                  <View className="flex-row items-start justify-between gap-2">
+                    <View className="flex-row items-center gap-2.5 flex-1">
+                      <View className="w-9 h-9 rounded-full bg-surface-muted items-center justify-center">
+                        <MaterialIcons name="shield" size={18} color={mutedColor} />
                       </View>
-                      <Text className="text-xs text-muted-foreground">
-                        {a.privacySubtitle}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text className="text-[11px] text-subtle">{msg.time}</Text>
-                </View>
-
-                <View className="bg-surface-muted rounded-xl p-3 flex-row items-start gap-2">
-                  <MaterialIcons
-                    name="info-outline"
-                    size={18}
-                    color={warningColor}
-                    style={{ marginTop: 1 }}
-                  />
-                  <Text className="text-xs text-foreground leading-4 flex-1">
-                    {msg.text}
-                  </Text>
-                </View>
-
-                <View className="gap-2">
-                  <Text className="text-xs font-medium text-muted-foreground">
-                    {a.officialServicesHeading}
-                  </Text>
-
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => Linking.openURL('tel:1500')}
-                    className="bg-primary rounded-xl px-4 py-3 flex-row items-center justify-between"
-                  >
-                    <View className="flex-row items-center gap-2">
-                      <MaterialIcons name="call" size={18} color="#FFFFFF" />
-                      <Text className="text-sm font-bold text-primary-foreground">
-                        {a.tollFreeLabel}
-                      </Text>
-                    </View>
-                    <View className="px-2 py-0.5 rounded bg-white/15">
-                      <Text className="text-[10px] font-bold text-primary-foreground">
-                        {a.freeBadge}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    activeOpacity={0.75}
-                    onPress={() => setDirectoryVisible(true)}
-                    className="bg-surface-muted rounded-xl px-3.5 py-3 flex-row items-center justify-between"
-                  >
-                    <View className="flex-row items-center gap-2.5">
-                      <MaterialIcons
-                        name="contact-phone"
-                        size={18}
-                        color={primaryColor}
-                      />
-                      <Text className="text-sm font-semibold text-foreground">
-                        {a.directoryLabel}
-                      </Text>
-                    </View>
-                    <MaterialIcons
-                      name="chevron-right"
-                      size={20}
-                      color={mutedColor}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            );
-          }
-
-          return (
-            <View
-              key={msg.id}
-              className="bg-card rounded-2xl border border-border p-4 gap-3.5"
-            >
-              {/* En-tête Assistant Civique */}
-              <View className="flex-row items-start justify-between gap-2">
-                <View className="flex-row items-center gap-2.5 flex-1">
-                  <View className="w-9 h-9 rounded-full bg-primary items-center justify-center">
-                    <MaterialIcons name="account-balance" size={18} color="#FFFFFF" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-sm font-bold text-card-foreground">
-                      {a.civicTitle}
-                    </Text>
-                    <Text className="text-xs text-primary font-medium">
-                      {msg.subtitle ?? a.civicSubtitle}
-                    </Text>
-                  </View>
-                </View>
-                <Text className="text-[11px] text-subtle">{msg.time}</Text>
-              </View>
-
-              <Text className="text-sm text-foreground leading-5">{msg.text}</Text>
-
-              {/* Liste des pièces requises */}
-              {msg.checklist && (
-                <View className="bg-surface-muted rounded-xl p-3.5 gap-2.5">
-                  <Text className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                    {a.requiredDocsHeading}
-                  </Text>
-                  {msg.checklist.map((item) => (
-                    <View key={item} className="flex-row items-start gap-2">
-                      <MaterialIcons
-                        name="check-circle"
-                        size={16}
-                        color={primaryColor}
-                        style={{ marginTop: 2 }}
-                      />
-                      <Text className="text-xs text-foreground leading-4 flex-1">
-                        {item}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-
-              {/* Fiches consultables hors-ligne */}
-              {msg.sheets && (
-                <View className="gap-2">
-                  <Text className="text-xs font-medium text-muted-foreground">
-                    {a.offlineSheetsHeading}
-                  </Text>
-                  {msg.sheets.map((sheet, idx) => (
-                    <TouchableOpacity
-                      key={sheet.title}
-                      activeOpacity={0.75}
-                      onPress={() => onOpenFiche?.(sheet.title)}
-                      className="bg-surface-muted rounded-xl px-3 py-2.5 flex-row items-center justify-between gap-2"
-                    >
-                      <View className="flex-row items-center gap-2.5 flex-1">
-                        <View className="w-8 h-8 rounded-lg bg-card items-center justify-center border border-border">
-                          <MaterialIcons
-                            name={idx === 0 ? 'badge' : 'map'}
-                            size={17}
-                            color={primaryColor}
-                          />
-                        </View>
-                        <View className="flex-1">
-                          <Text
-                            className="text-xs font-bold text-foreground"
-                            numberOfLines={1}
-                          >
-                            {sheet.title}
+                      <View className="flex-1">
+                        <View className="flex-row items-center gap-1.5">
+                          <Text className="text-sm font-bold text-card-foreground">
+                            {a.privacyTitle}
                           </Text>
-                          <View className="flex-row items-center gap-1 mt-0.5">
-                            <View className="w-1.5 h-1.5 rounded-full bg-warning-border" />
-                            <Text className="text-[11px] text-muted-foreground">
-                              {a.verifiedPrefix} {sheet.verifiedDate}
+                          <View className="px-1.5 py-0.5 rounded bg-warning-surface">
+                            <Text className="text-[10px] font-bold text-warning">
+                              {a.privacyBadge}
                             </Text>
                           </View>
                         </View>
+                        <Text className="text-xs text-muted-foreground">
+                          {a.privacySubtitle}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text className="text-[11px] text-subtle">{msg.time}</Text>
+                  </View>
+
+                  <View className="bg-surface-muted rounded-xl p-3 flex-row items-start gap-2">
+                    <MaterialIcons
+                      name="info-outline"
+                      size={18}
+                      color={warningColor}
+                      style={{ marginTop: 1 }}
+                    />
+                    <Text className="text-xs text-foreground leading-4 flex-1">
+                      {msg.text}
+                    </Text>
+                  </View>
+
+                  <View className="gap-2">
+                    <Text className="text-xs font-medium text-muted-foreground">
+                      {a.officialServicesHeading}
+                    </Text>
+
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={() => Linking.openURL('tel:1500')}
+                      className="bg-primary rounded-xl px-4 py-3 flex-row items-center justify-between"
+                    >
+                      <View className="flex-row items-center gap-2">
+                        <MaterialIcons name="call" size={18} color="#FFFFFF" />
+                        <Text className="text-sm font-bold text-primary-foreground">
+                          {a.tollFreeLabel}
+                        </Text>
+                      </View>
+                      <View className="px-2 py-0.5 rounded bg-white/15">
+                        <Text className="text-[10px] font-bold text-primary-foreground">
+                          {a.freeBadge}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => setDirectoryVisible(true)}
+                      className="bg-surface-muted rounded-xl px-3.5 py-3 flex-row items-center justify-between"
+                    >
+                      <View className="flex-row items-center gap-2.5">
+                        <MaterialIcons
+                          name="contact-phone"
+                          size={18}
+                          color={primaryColor}
+                        />
+                        <Text className="text-sm font-semibold text-foreground">
+                          {a.directoryLabel}
+                        </Text>
                       </View>
                       <MaterialIcons
                         name="chevron-right"
@@ -471,130 +385,225 @@ export default function AssistantScreen({
                         color={mutedColor}
                       />
                     </TouchableOpacity>
-                  ))}
+                  </View>
                 </View>
-              )}
+              );
+            }
 
-              {/* Retour utilisateur */}
-              <View className="flex-row items-center justify-between pt-1 border-t border-border">
-                <Text className="text-xs text-muted-foreground">
-                  {a.helpfulPrompt}
-                </Text>
-                <View className="flex-row items-center gap-2">
-                  <TouchableOpacity
-                    activeOpacity={0.75}
-                    onPress={() => handleFeedback(msg.id, 'up')}
-                    className={`px-3 py-1.5 rounded-full flex-row items-center gap-1 border ${
-                      msg.feedback === 'up'
-                        ? 'bg-primary-tint border-primary'
-                        : 'bg-surface-muted border-border'
-                    }`}
-                  >
-                    <MaterialIcons
-                      name="thumb-up"
-                      size={14}
-                      color={msg.feedback === 'up' ? primaryColor : mutedColor}
-                    />
-                    <Text className="text-xs font-semibold text-foreground">
-                      {a.helpfulYes}
-                    </Text>
-                  </TouchableOpacity>
+            return (
+              <View
+                key={msg.id}
+                className="bg-card rounded-2xl border border-border p-4 gap-3.5"
+              >
+                {/* En-tête Assistant Civique */}
+                <View className="flex-row items-start justify-between gap-2">
+                  <View className="flex-row items-center gap-2.5 flex-1">
+                    <View className="w-9 h-9 rounded-full bg-primary items-center justify-center">
+                      <MaterialIcons name="account-balance" size={18} color="#FFFFFF" />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="text-sm font-bold text-card-foreground">
+                        {a.civicTitle}
+                      </Text>
+                      <Text className="text-xs text-primary font-medium">
+                        {msg.subtitle ?? a.civicSubtitle}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="text-[11px] text-subtle">{msg.time}</Text>
+                </View>
 
-                  <TouchableOpacity
-                    activeOpacity={0.75}
-                    onPress={() => handleFeedback(msg.id, 'down')}
-                    className={`px-3 py-1.5 rounded-full flex-row items-center gap-1 border ${
-                      msg.feedback === 'down'
-                        ? 'bg-warning-surface border-warning-border'
-                        : 'bg-surface-muted border-border'
-                    }`}
-                  >
-                    <MaterialIcons
-                      name="thumb-down"
-                      size={14}
-                      color={msg.feedback === 'down' ? warningColor : mutedColor}
-                    />
-                    <Text className="text-xs font-semibold text-foreground">
-                      {a.helpfulNo}
+                <Text className="text-sm text-foreground leading-5">{msg.text}</Text>
+
+                {/* Liste des pièces requises */}
+                {msg.checklist && (
+                  <View className="bg-surface-muted rounded-xl p-3.5 gap-2.5">
+                    <Text className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+                      {a.requiredDocsHeading}
                     </Text>
-                  </TouchableOpacity>
+                    {msg.checklist.map((item) => (
+                      <View key={item} className="flex-row items-start gap-2">
+                        <MaterialIcons
+                          name="check-circle"
+                          size={16}
+                          color={primaryColor}
+                          style={{ marginTop: 2 }}
+                        />
+                        <Text className="text-xs text-foreground leading-4 flex-1">
+                          {item}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                {/* Fiches consultables hors-ligne */}
+                {msg.sheets && (
+                  <View className="gap-2">
+                    <Text className="text-xs font-medium text-muted-foreground">
+                      {a.offlineSheetsHeading}
+                    </Text>
+                    {msg.sheets.map((sheet, idx) => (
+                      <TouchableOpacity
+                        key={sheet.title}
+                        activeOpacity={0.75}
+                        onPress={() => onOpenFiche?.(sheet.title)}
+                        className="bg-surface-muted rounded-xl px-3 py-2.5 flex-row items-center justify-between gap-2"
+                      >
+                        <View className="flex-row items-center gap-2.5 flex-1">
+                          <View className="w-8 h-8 rounded-lg bg-card items-center justify-center border border-border">
+                            <MaterialIcons
+                              name={idx === 0 ? 'badge' : 'map'}
+                              size={17}
+                              color={primaryColor}
+                            />
+                          </View>
+                          <View className="flex-1">
+                            <Text
+                              className="text-xs font-bold text-foreground"
+                              numberOfLines={1}
+                            >
+                              {sheet.title}
+                            </Text>
+                            <View className="flex-row items-center gap-1 mt-0.5">
+                              <View className="w-1.5 h-1.5 rounded-full bg-warning-border" />
+                              <Text className="text-[11px] text-muted-foreground">
+                                {a.verifiedPrefix} {sheet.verifiedDate}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                        <MaterialIcons
+                          name="chevron-right"
+                          size={20}
+                          color={mutedColor}
+                        />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+
+                {/* Retour utilisateur */}
+                <View className="flex-row items-center justify-between pt-1 border-t border-border">
+                  <Text className="text-xs text-muted-foreground">
+                    {a.helpfulPrompt}
+                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => handleFeedback(msg.id, 'up')}
+                      className={`px-3 py-1.5 rounded-full flex-row items-center gap-1 border ${
+                        msg.feedback === 'up'
+                          ? 'bg-primary-tint border-primary'
+                          : 'bg-surface-muted border-border'
+                      }`}
+                    >
+                      <MaterialIcons
+                        name="thumb-up"
+                        size={14}
+                        color={msg.feedback === 'up' ? primaryColor : mutedColor}
+                      />
+                      <Text className="text-xs font-semibold text-foreground">
+                        {a.helpfulYes}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => handleFeedback(msg.id, 'down')}
+                      className={`px-3 py-1.5 rounded-full flex-row items-center gap-1 border ${
+                        msg.feedback === 'down'
+                          ? 'bg-warning-surface border-warning-border'
+                          : 'bg-surface-muted border-border'
+                      }`}
+                    >
+                      <MaterialIcons
+                        name="thumb-down"
+                        size={14}
+                        color={msg.feedback === 'down' ? warningColor : mutedColor}
+                      />
+                      <Text className="text-xs font-semibold text-foreground">
+                        {a.helpfulNo}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
-            </View>
-          );
-        })}
-      </ScrollView>
+            );
+          })}
+        </ScrollView>
 
-      {/* Barre de saisie locale */}
-      <View className="bg-card border-t border-border px-3 pt-2.5 pb-2">
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1 flex-row items-center bg-surface-muted rounded-full px-3 py-1.5 border border-border">
-            <MaterialIcons name="mic" size={20} color={mutedColor} />
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              onSubmitEditing={handleSend}
-              placeholder={a.inputPlaceholder}
-              placeholderTextColor={mutedColor}
-              className="flex-1 px-2 py-1.5 text-sm text-foreground"
-            />
-            <MaterialIcons name="attach-file" size={18} color={mutedColor} />
+        {/* Barre de saisie locale */}
+        <View className="bg-card border-t border-border px-3 pt-2.5 pb-2">
+          <View className="flex-row items-center gap-2">
+            <View className="flex-1 flex-row items-center bg-surface-muted rounded-full px-3 py-1.5 border border-border">
+              <MaterialIcons name="mic" size={20} color={mutedColor} />
+              <TextInput
+                value={draft}
+                onChangeText={setDraft}
+                onSubmitEditing={handleSend}
+                placeholder={a.inputPlaceholder}
+                placeholderTextColor={mutedColor}
+                className="flex-1 px-2 py-1.5 text-sm text-foreground"
+              />
+              <MaterialIcons name="attach-file" size={18} color={mutedColor} />
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleSend}
+              className="w-11 h-11 rounded-full bg-primary items-center justify-center"
+            >
+              <MaterialIcons name="send" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleSend}
-            className="w-11 h-11 rounded-full bg-primary items-center justify-center"
-          >
-            <MaterialIcons name="send" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          <View className="flex-row items-center justify-center gap-1.5 mt-2">
+            <View className="w-2 h-2 rounded-full bg-primary" />
+            <Text className="text-[11px] text-muted-foreground">
+              {a.readyStatus}
+            </Text>
+          </View>
         </View>
 
-        <View className="flex-row items-center justify-center gap-1.5 mt-2">
-          <View className="w-2 h-2 rounded-full bg-primary" />
-          <Text className="text-[11px] text-muted-foreground">
-            {a.readyStatus}
-          </Text>
-        </View>
-      </View>
-
-      {/* Modale Annuaire officiel */}
-      <Modal
-        visible={directoryVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setDirectoryVisible(false)}
-      >
-        <View className="flex-1 bg-black/50 justify-end">
-          <View className="bg-popover rounded-t-3xl p-5 gap-3">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-lg font-bold text-popover-foreground">
-                {a.directoryModalTitle}
-              </Text>
-              <TouchableOpacity onPress={() => setDirectoryVisible(false)}>
-                <MaterialIcons name="close" size={24} color={mutedColor} />
-              </TouchableOpacity>
-            </View>
-            {[
-              { name: 'DGSN — Urgence / Information', tel: '1500' },
-              { name: 'Gendarmerie Nationale', tel: '113' },
-              { name: 'Sapeurs-Pompiers', tel: '118' },
-            ].map((item) => (
-              <TouchableOpacity
-                key={item.tel}
-                onPress={() => Linking.openURL(`tel:${item.tel}`)}
-                className="bg-surface-muted rounded-xl p-3.5 flex-row items-center justify-between"
-              >
-                <Text className="text-sm font-semibold text-foreground">
-                  {item.name}
+        {/* Modale Annuaire officiel */}
+        <Modal
+          visible={directoryVisible}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setDirectoryVisible(false)}
+        >
+          <View className="flex-1 bg-black/50 justify-end">
+            <View className="bg-popover rounded-t-3xl p-5 gap-3">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-lg font-bold text-popover-foreground">
+                  {a.directoryModalTitle}
                 </Text>
-                <Text className="text-sm font-bold text-primary">{item.tel}</Text>
-              </TouchableOpacity>
-            ))}
+                <TouchableOpacity onPress={() => setDirectoryVisible(false)}>
+                  <MaterialIcons name="close" size={24} color={mutedColor} />
+                </TouchableOpacity>
+              </View>
+              {[
+                { name: 'DGSN — Urgence / Information', tel: '1500' },
+                { name: 'Gendarmerie Nationale', tel: '113' },
+                { name: 'Sapeurs-Pompiers', tel: '118' },
+              ].map((item) => (
+                <TouchableOpacity
+                  key={item.tel}
+                  onPress={() => Linking.openURL(`tel:${item.tel}`)}
+                  className="bg-surface-muted rounded-xl p-3.5 flex-row items-center justify-between"
+                >
+                  <Text className="text-sm font-semibold text-foreground">
+                    {item.name}
+                  </Text>
+                  <Text className="text-sm font-bold text-primary">{item.tel}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
-      </Modal>
+        </Modal>
 
-    </SafeAreaView>
+      </View>
+    </KeyboardAvoidingView>
   );
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Image,
   ImageSourcePropType,
-  SafeAreaView,
+  Pressable,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -13,38 +13,43 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // import { MaterialIcons } from '@expo/vector-icons';
 
 import { getTranslations , Locale } from '@/locales';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useAppStore } from '@/store/useAppStore';
+
+
+const PAYS = [
+  { code: 'CM', label: 'Cameroun' },
+  // ajoute d'autres pays plus tard
+];
 
 interface BienvenueScreenProps {
-  initialLanguage?: Locale;
   isDark?: boolean;
   bannerImage?: ImageSourcePropType;
-  onSelectLanguage?: (lang: Locale) => void;
-  onStart?: (language: Locale) => void;
-  onNavigateTab?: (tab: 'accueil' | 'mes-fiches' | 'assistant' | 'parametres') => void;
 }
 
 export default function BienvenueScreen({
-  initialLanguage = 'fr',
   isDark = false,
   bannerImage,
-  onSelectLanguage,
-  onStart,
-  onNavigateTab,
 }: BienvenueScreenProps) {
-  const [language, setLanguage] = useState<Locale>(initialLanguage);
 
-  const t = getTranslations();
+  const { completeOnboarding , theme , language} = useAppStore();
+  const [country , setCountry] = useState<string>('');
+  const [langue, setLanguage] = useState<Locale>(language);
+
+  const t = getTranslations(langue);
   const b = t.bienvenue;
+
   const primaryColor = isDark ? '#3FB68B' : '#00543B';
   const mutedColor = isDark ? '#A6B3AC' : '#6F7A73';
-
-  const handleLanguagePick = (lang: Locale) => {
-    setLanguage(lang);
-    onSelectLanguage?.(lang);
+  const router = useRouter();
+  
+  const handleLanguagePick = () => {
+    completeOnboarding(langue , country)
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+    <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
       <View className="bg-header px-4 py-3 flex-row items-center justify-between shadow-sm">
         <View className="flex-row items-center gap-3">
@@ -68,7 +73,7 @@ export default function BienvenueScreen({
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => onNavigateTab?.('parametres')}
+          onPress={() => router.push("/(tabs)/setting")}
           className="w-9 h-9 rounded-full bg-primary items-center justify-center"
         >
           <MaterialIcons name="person" size={20} color="#FFFFFF" />
@@ -172,9 +177,19 @@ export default function BienvenueScreen({
             <View className="flex-row items-center gap-3 flex-1">
               <Text className="text-2xl">🇨🇲</Text>
               <View className="flex-1">
-                <Text className="text-sm font-bold text-card-foreground">
-                  {b.cameroonTitle}
-                </Text>
+                {PAYS.map((p)=>(
+                  <Pressable
+                    key={p.code}
+                    onPress={()=>setCountry(p.code)}
+                    className="text-sm font-bold text-card-foreground"
+                  >
+                    <Text>
+                      {b.cameroonTitle}
+                    </Text>
+                  </Pressable>
+                ))}
+                
+                
                 <Text className="text-xs text-muted-foreground">
                   {b.cameroonSub}
                 </Text>
@@ -237,7 +252,7 @@ export default function BienvenueScreen({
                 <TouchableOpacity
                   key={opt.code}
                   activeOpacity={0.8}
-                  onPress={() => handleLanguagePick(opt.code)}
+                  onPress={() => setLanguage(opt.code)}
                   className={`flex-1 py-3 rounded-lg flex-row items-center justify-center gap-2 ${
                     selected ? 'bg-primary' : 'bg-transparent'
                   }`}
@@ -263,7 +278,7 @@ export default function BienvenueScreen({
         {/* Bouton principal */}
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={() => (onStart ? onStart(language) : onNavigateTab?.('accueil'))}
+          onPress={() => handleLanguagePick}
           className="py-3.5 rounded-xl bg-primary flex-row items-center justify-center gap-2 mt-1"
         >
           <Text className="text-base font-bold text-primary-foreground">
@@ -285,35 +300,6 @@ export default function BienvenueScreen({
           </Text>
         </View>
       </ScrollView>
-
-      {/* Barre de navigation inférieure */}
-      <View className="bg-elevated border-t border-border flex-row items-center h-16 px-1">
-        {(
-          [
-            { id: 'accueil', icon: 'home', label: t.nav.home },
-            { id: 'mes-fiches', icon: 'folder-special', label: t.nav.saved, dot: true },
-            { id: 'assistant', icon: 'support-agent', label: t.nav.assistant },
-            { id: 'parametres', icon: 'settings', label: t.nav.settings },
-          ] as const
-        ).map((tab) => (
-          <TouchableOpacity
-            key={tab.id}
-            activeOpacity={0.7}
-            onPress={() => onNavigateTab?.(tab.id)}
-            className="flex-1 items-center justify-center py-1"
-          >
-            <View className="relative">
-              <MaterialIcons name={tab.icon} size={24} color={mutedColor} />
-              {'dot' in tab && tab.dot && (
-                <View className="absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-warning-border" />
-              )}
-            </View>
-            <Text className="text-xs mt-0.5 text-muted-foreground">
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-    </SafeAreaView>
+    </View>
   );
 }

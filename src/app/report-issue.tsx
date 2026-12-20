@@ -14,6 +14,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // import { MaterialIcons } from '@expo/vector-icons';
 // import { Language, translations } from './translations';
 import { getTranslations , Locale } from '@/locales';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from '../../.expo/types/router';
 
 
 interface SignalerModalProps {
@@ -59,12 +61,12 @@ export default function SignalerModal({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={handleClose}
-    >
+    // <View
+    //   visible={visible}
+    //   transparent
+    //   animationType="slide"
+    //   onRequestClose={handleClose}
+    // >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className={`flex-1 bg-black/50 justify-end ${isDark ? 'dark' : ''}`}
@@ -175,7 +177,7 @@ export default function SignalerModal({
             {/* Bouton secondaire Annuler */}
             <TouchableOpacity
               activeOpacity={0.75}
-              onPress={handleClose}
+              onPress={()=>router.back()}
               className="py-3 rounded-xl bg-card border border-border items-center justify-center mb-4"
             >
               <Text className="text-sm font-semibold text-foreground">
@@ -205,6 +207,6 @@ export default function SignalerModal({
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    // </View>
   );
 }

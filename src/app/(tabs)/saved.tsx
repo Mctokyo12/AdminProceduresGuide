@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   Modal,
-  SafeAreaView,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -11,9 +10,11 @@ import {
 } from 'react-native';
 // import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 // Si vous utilisez Expo, remplacez par :
+import { SafeAreaView } from "react-native-safe-area-context"
 import { MaterialIcons } from '@expo/vector-icons';
 import { getTranslations , Locale } from '@/locales';
 import AppHeader from '@/components/layouts/AppHeader';
+import { useAppStore } from '@/store/useAppStore';
 
 type FicheFilter = 'all' | 'updates' | 'uptodate';
 
@@ -169,16 +170,15 @@ const INITIAL_FICHES: SavedFicheItem[] = [
 ];
 
 interface MesFichesScreenProps {
-  language?: Locale;
   isDark?: boolean;
 }
 
 export default function MesFichesScreen({
-  language: propLanguage,
   isDark = false,
 }: MesFichesScreenProps) {
-  const [localLang, setLocalLang] = useState<Locale>(propLanguage ?? 'fr');
-  const language = propLanguage ?? localLang;
+   const { language } = useAppStore()
+  const [localLang, setLocalLang] = useState<Locale>(language ?? 'fr');
+
 
   const [fiches, setFiches] = useState<SavedFicheItem[]>(INITIAL_FICHES);
   const [filter, setFilter] = useState<FicheFilter>('all');
@@ -187,7 +187,7 @@ export default function MesFichesScreen({
   const [lastSyncLabel, setLastSyncLabel] = useState('09/10/2026 · 08:30');
   const [selectedFiche, setSelectedFiche] = useState<SavedFicheItem | null>(null);
 
-  const t = getTranslations();
+  const t = getTranslations(localLang);
   const f = t.fiches;
   const primaryColor = isDark ? '#3FB68B' : '#00543B';
   const mutedColor = isDark ? '#A6B3AC' : '#6F7A73';
@@ -241,7 +241,7 @@ export default function MesFichesScreen({
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
+    <View className={`flex-1 bg-background ${isDark ? 'dark' : ''}`}>
       {/* En-tête fixe */}
       <AppHeader/>
 
@@ -666,6 +666,6 @@ export default function MesFichesScreen({
         </View>
       </Modal>
       
-    </SafeAreaView>
+    </View>
   );
 }
